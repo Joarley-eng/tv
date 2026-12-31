@@ -1,0 +1,9 @@
+{
+  "atualizado": "2026-12-30",
+  "observacao": "Lista oficial do Sintonia (Jogos ao vivo). Use só canais com direito de transmitir os jogos. handle = @nome do canal no YouTube; search = nome para procurar se o @ mudar.",
+  "canais": [
+    { "name": "CazéTV", "handle": "@CazeTV", "search": "CazéTV" },
+    { "name": "GE TV", "handle": "@getv", "search": "ge tv Globo Esporte" },
+    { "name": "TNT Sports Brasil", "handle": "@TNTSportsBR", "search": "TNT Sports Brasil" }
+  ]
+}
