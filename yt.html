@@ -5,19 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Sintonia · Jogos ao vivo</title>
-<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}p{color:#aaa;font:16px sans-serif;text-align:center;margin-top:40vh}</style>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p,iframe{position:fixed;inset:0;width:100%;height:100%;border:0}p{color:#aaa;font:16px sans-serif;text-align:center;margin-top:40vh}</style>
 </head>
 <body>
+<div id="p"></div>
 <script>
 (function () {
   var v = (location.search.match(/[?&]v=([\w-]{11})(?:&|$)/) || [])[1];
   if (!v) { document.body.innerHTML = '<p>Vídeo não informado.</p>'; return; }
-  var f = document.createElement('iframe');
-  f.src = 'https://www.youtube-nocookie.com/embed/' + v + '?autoplay=1&rel=0&playsinline=1&modestbranding=1';
-  f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
-  f.allowFullscreen = true;
-  f.referrerPolicy = 'strict-origin-when-cross-origin';
-  document.body.appendChild(f);
+  function blocked(code) {
+    // Avisa o Sintonia que o dono da transmissão não libera o player incorporado.
+    try { window.parent.postMessage({ sintonia: 'yt-blocked', v: v, code: code }, '*'); } catch (e) {}
+  }
+  window.onYouTubeIframeAPIReady = function () {
+    new YT.Player('p', {
+      host: 'https://www.youtube-nocookie.com', videoId: v,
+      playerVars: { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 },
+      events: {
+        onReady: function (e) { try { e.target.playVideo(); } catch (x) {} },
+        onError: function (e) { if ([100, 101, 150, 152, 153].indexOf(e.data) >= 0) blocked(e.data); }
+      }
+    });
+  };
+  var s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  s.onerror = function () { blocked('api'); };
+  document.head.appendChild(s);
 })();
 </script>
 </body>
